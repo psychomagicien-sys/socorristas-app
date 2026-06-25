@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
 
 interface Props {
   sessionId: string
@@ -37,24 +38,27 @@ export default function WaitingRoom({ sessionId, initialStatus, practitionerName
     return () => { supabase.removeChannel(channel) }
   }, [sessionId, router])
 
-  // Compte à rebours + déclenchement expiration après 3 minutes
+  // Compte à rebours + déclenchement expiration après 3 minutes.
+  // Appelle une route scoped à CETTE session (authentifiée par cookie, pas
+  // de secret partagé) plutôt que la route cron globale — voir le
+  // commentaire dans app/api/sessions/[id]/expire/route.ts.
   useEffect(() => {
     if (status !== 'pending_practitioner') return
     const interval = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
           clearInterval(interval)
-          // Déclencher le remboursement automatique
-          fetch('/api/cron/expire-sessions', {
-            headers: { authorization: `Bearer ${process.env.NEXT_PUBLIC_CRON_SECRET ?? 'socorristas-cron-2026'}` }
-          }).catch(() => {})
+          fetch(`/api/sessions/${sessionId}/expire`, { method: 'POST' })
+            .then((r) => r.json())
+            .then((d) => { if (d.status) setStatus(d.status) })
+            .catch(() => {})
           return 0
         }
         return t - 1
       })
     }, 1000)
     return () => clearInterval(interval)
-  }, [status])
+  }, [status, sessionId])
 
   const minutes = Math.floor(timeLeft / 60).toString().padStart(2, '0')
   const seconds = (timeLeft % 60).toString().padStart(2, '0')
@@ -84,7 +88,7 @@ export default function WaitingRoom({ sessionId, initialStatus, practitionerName
             😔
           </div>
           <h1 className="text-2xl font-bold text-stone-800 mb-3">Ningún Socorrista disponible</h1>
-          <p className="text-stone-500 mb-2">Lo sentimos. Tu pago de <strong>29€</strong> ha sido reembolsado automáticamente.</p>
+          <p className="text-stone-500 mb-2">Lo sentimos. Tu pago de <strong>{formatPriceEUR(SESSION_PRICE_CENTS)}</strong> ha sido reembolsado automáticamente.</p>
           <p className="text-stone-400 text-sm mb-8">Aparecerá en tu cuenta en 3-5 días hábiles.</p>
           <Link href="/" className="inline-block bg-stone-800 hover:bg-stone-900 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
             Intentarlo de nuevo

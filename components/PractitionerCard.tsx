@@ -1,7 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Practitioner } from '@/types'
+import { Practitioner, SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
+
+const PRICE = formatPriceEUR(SESSION_PRICE_CENTS)
 
 const LANGUAGE_LABELS: Record<string, string> = {
   es: 'Español',
@@ -68,7 +70,7 @@ export default function PractitionerCard({ practitioner: p, mode }: Props) {
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-lg font-bold text-stone-800">29€</span>
+        <span className="text-lg font-bold text-stone-800">{PRICE}</span>
         <button
           onClick={() =>
             isReservar

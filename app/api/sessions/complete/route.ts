@@ -1,42 +1,48 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { requireUser } from '@/lib/auth'
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const { user, admin } = auth
 
   const { session_id, rating } = await req.json()
-  const admin = createAdminClient()
 
-  // Terminer la session
+  if (!session_id) {
+    return NextResponse.json({ error: 'session_id manquant' }, { status: 400 })
+  }
+
+  // IMPORTANT : on récupère la session UNE SEULE FOIS, avec le filtre de
+  // propriété, et on réutilise ce même résultat pour le update ET la review.
+  // L'ancienne version refaisait un second select sans filtre de propriété,
+  // ce qui permettait à n'importe quel utilisateur connecté de poster une
+  // note sur une session qui n'était pas la sienne.
+  const { data: session } = await admin
+    .from('sessions')
+    .select('id, person_id, practitioner_id, status')
+    .eq('id', session_id)
+    .or(`person_id.eq.${user.id},practitioner_id.eq.${user.id}`)
+    .single()
+
+  if (!session) {
+    return NextResponse.json({ error: 'Session introuvable' }, { status: 404 })
+  }
+
   await admin
     .from('sessions')
     .update({ status: 'completed' })
-    .eq('id', session_id)
-    .or(`person_id.eq.${user.id},practitioner_id.eq.${user.id}`)
+    .eq('id', session.id)
 
-  // Enregistrer la note si fournie
-  if (rating && rating >= 1 && rating <= 5) {
-    const { data: session } = await admin
-      .from('sessions')
-      .select('practitioner_id')
-      .eq('id', session_id)
-      .single()
+  // Seule la personne accompagnée (jamais le praticien) peut noter la session.
+  const isPerson = user.id === session.person_id
 
-    if (session) {
-      await admin.from('reviews').insert({ session_id, rating })
+  if (isPerson && rating && rating >= 1 && rating <= 5) {
+    // Une seule review par session : on évite les doublons en cas de double-clic.
+    const { error: reviewError } = await admin
+      .from('reviews')
+      .upsert({ session_id: session.id, rating }, { onConflict: 'session_id' })
 
-      // Mettre à jour avg_rating du praticien
-      const { data: reviews } = await admin
-        .from('reviews')
-        .select('rating')
-        .eq('session_id', session_id)
-
+    if (!reviewError) {
       const { data: allReviews } = await admin
         .from('reviews')
         .select('rating, sessions!inner(practitioner_id)')

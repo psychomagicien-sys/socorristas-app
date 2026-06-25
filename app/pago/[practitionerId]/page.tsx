@@ -1,14 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Elements } from '@stripe/react-stripe-js'
 import { getStripe } from '@/lib/stripe-client'
 import { createClient } from '@/lib/supabase/client'
 import CheckoutForm from '@/components/CheckoutForm'
 
-export default function PagoPage() {
+function PagoForm() {
   const { practitionerId } = useParams<{ practitionerId: string }>()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const [clientSecret, setClientSecret] = useState('')
   const [sessionId, setSessionId] = useState('')
@@ -40,10 +41,17 @@ export default function PagoPage() {
       }
 
       // Créer la session + PaymentIntent
+      const mode = searchParams.get('mode') === 'reservar' ? 'reservar' : 'ahora'
+      const scheduledAt = searchParams.get('scheduled_at')
+
       const res = await fetch('/api/sessions/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ practitioner_id: practitionerId, mode: 'ahora' }),
+        body: JSON.stringify({
+          practitioner_id: practitionerId,
+          mode,
+          scheduled_at: mode === 'reservar' ? scheduledAt : undefined,
+        }),
       })
 
       const data = await res.json()
@@ -60,7 +68,7 @@ export default function PagoPage() {
     }
 
     init()
-  }, [practitionerId, router])
+  }, [practitionerId, router, searchParams])
 
   if (loading) {
     return (
@@ -98,5 +106,13 @@ export default function PagoPage() {
         )}
       </div>
     </main>
+  )
+}
+
+export default function PagoPage() {
+  return (
+    <Suspense>
+      <PagoForm />
+    </Suspense>
   )
 }

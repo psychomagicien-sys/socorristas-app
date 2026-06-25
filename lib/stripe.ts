@@ -5,5 +5,6 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-05-27.dahlia',
 })
 
-export const SESSION_PRICE_CENTS = 2900
-export const PLATFORM_FEE_CENTS = Math.round(SESSION_PRICE_CENTS * 0.15) // 435
+// Le prix est défini une seule fois dans types/index.ts — on le ré-exporte
+// ici pour ne pas casser les imports existants depuis lib/stripe.
+export { SESSION_PRICE_CENTS, PLATFORM_FEE_CENTS } from '@/types'

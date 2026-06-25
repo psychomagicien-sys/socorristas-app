@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
+import { formatPriceEUR, PLATFORM_FEE_PERCENT } from '@/types'
 
 export default async function AdminPage({
   searchParams,
@@ -19,6 +20,7 @@ export default async function AdminPage({
     { count: refundedSessions },
     { data: recentSessions },
     { count: activePractitioners },
+    { data: confirmedFees },
   ] = await Promise.all([
     admin.from('sessions').select('*', { count: 'exact', head: true }),
     admin.from('sessions').select('*', { count: 'exact', head: true }).eq('status', 'confirmed'),
@@ -28,9 +30,14 @@ export default async function AdminPage({
       .order('created_at', { ascending: false })
       .limit(10),
     admin.from('practitioners').select('*', { count: 'exact', head: true }).eq('is_available_now', true),
+    // Le revenu plateforme = somme réelle de platform_fee_cents (stocké par
+    // session), pas (nombre de sessions × prix actuel) — sinon tout
+    // changement de tarif fausse rétroactivement les revenus déjà encaissés.
+    admin.from('sessions').select('platform_fee_cents').eq('status', 'confirmed'),
   ])
 
-  const revenue = ((confirmedSessions ?? 0) * 29 * 0.15).toFixed(2)
+  const revenueCents = (confirmedFees ?? []).reduce((sum, s) => sum + s.platform_fee_cents, 0)
+  const revenue = formatPriceEUR(revenueCents)
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-12">
@@ -59,8 +66,8 @@ export default async function AdminPage({
 
       {/* Revenus */}
       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 mb-10">
-        <p className="text-emerald-700 text-sm font-medium">Ingresos plataforma (15%)</p>
-        <p className="text-3xl font-bold text-emerald-800 mt-1">{revenue} €</p>
+        <p className="text-emerald-700 text-sm font-medium">Ingresos plataforma ({Math.round(PLATFORM_FEE_PERCENT * 100)}%)</p>
+        <p className="text-3xl font-bold text-emerald-800 mt-1">{revenue}</p>
       </div>
 
       {/* Sessions récentes */}

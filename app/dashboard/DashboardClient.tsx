@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Profile, Practitioner } from '@/types'
+import { Profile, Practitioner, PLATFORM_FEE_PERCENT, PRACTITIONER_PAYOUT_CENTS, formatPriceEUR } from '@/types'
 
 interface Props {
   profile: Profile
@@ -12,7 +12,7 @@ interface Props {
 export default function DashboardClient({ profile, practitioner }: Props) {
   const [isAvailable, setIsAvailable] = useState(practitioner?.is_available_now ?? false)
   const [bio, setBio] = useState(practitioner?.bio ?? '')
-  const [phone, setPhone] = useState((practitioner as unknown as { phone_whatsapp?: string })?.phone_whatsapp ?? '')
+  const [phone, setPhone] = useState(practitioner?.phone_whatsapp ?? '')
   const [saving, setSaving] = useState(false)
   const [toggling, setToggling] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -132,7 +132,7 @@ export default function DashboardClient({ profile, practitioner }: Props) {
         ) : (
           <div>
             <p className="text-stone-500 text-sm mb-4">
-              Conecta tu cuenta Stripe para recibir el 85% de cada sesión (≈24,65€).
+              Conecta tu cuenta Stripe para recibir el {Math.round((1 - PLATFORM_FEE_PERCENT) * 100)}% de cada sesión (≈{formatPriceEUR(PRACTITIONER_PAYOUT_CENTS)}).
             </p>
             <button
               onClick={handleStripeConnect}

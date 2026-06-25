@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import RealtimePractitioners from '@/components/RealtimePractitioners'
-import { Practitioner } from '@/types'
+import { Practitioner, SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
 
 export const revalidate = 0
 
@@ -18,10 +18,11 @@ export default async function SocorristasPage({
     .eq('is_active', true)
     .order('avg_rating', { ascending: false })
 
+  const price = formatPriceEUR(SESSION_PRICE_CENTS)
   const title = mode === 'reservar' ? 'Reservar una sesión' : 'Nuestros Socorristas'
   const subtitle = mode === 'reservar'
-    ? 'Elige un Socorrista y selecciona un horario · 29€'
-    : 'Practicantes certificados O.R.A. por la EIPV · Sesión única · 29€'
+    ? `Elige un Socorrista y selecciona un horario · ${price}`
+    : `Practicantes certificados O.R.A. por la EIPV · Sesión única · ${price}`
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">

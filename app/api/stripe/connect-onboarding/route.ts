@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { requireUser } from '@/lib/auth'
 import { stripe } from '@/lib/stripe'
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const { user, admin } = auth
 
-  if (!user) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
-
-  const admin = createAdminClient()
   const { data: practitioner } = await admin
     .from('practitioners')
     .select('stripe_account_id')

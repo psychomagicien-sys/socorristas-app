@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { requireUser } from '@/lib/auth'
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const { user, admin } = auth
 
   const { session_id } = await req.json()
-  const admin = createAdminClient()
 
-  // Vérifier que la session appartient à cet utilisateur
+  // Vérifier que la session appartient à cet utilisateur, et verrouiller la
+  // création de room : si daily_room_url est déjà posé, on le renvoie tel
+  // quel au lieu d'en créer un second (cf. constat A4 — sans ce garde-fou,
+  // client et praticien pouvaient atterrir dans deux rooms différentes si
+  // les deux déclenchaient cet appel avant que le premier ait fini).
   const { data: session } = await admin
     .from('sessions')
     .select('*')
@@ -23,6 +22,10 @@ export async function POST(req: NextRequest) {
 
   if (!session) {
     return NextResponse.json({ error: 'Session introuvable' }, { status: 404 })
+  }
+
+  if (session.daily_room_url) {
+    return NextResponse.json({ url: session.daily_room_url })
   }
 
   if (!process.env.DAILY_API_KEY) {

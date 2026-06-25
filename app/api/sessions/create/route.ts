@@ -1,24 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { requireUser } from '@/lib/auth'
 import { stripe, SESSION_PRICE_CENTS, PLATFORM_FEE_CENTS } from '@/lib/stripe'
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const { user, admin } = auth
 
-  if (!user) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
-
-  const { practitioner_id, mode } = await req.json()
+  const { practitioner_id, mode, scheduled_at } = await req.json()
 
   if (!practitioner_id || !mode) {
     return NextResponse.json({ error: 'Paramètres manquants' }, { status: 400 })
   }
 
+  if (mode === 'reservar' && !scheduled_at) {
+    return NextResponse.json({ error: 'scheduled_at manquant pour une réservation' }, { status: 400 })
+  }
+
   // Vérifier que le praticien est actif et a un compte Stripe
-  const admin = createAdminClient()
   const { data: practitioner } = await admin
     .from('practitioners')
     .select('*, profiles(first_name)')
@@ -49,8 +48,9 @@ export async function POST(req: NextRequest) {
       },
     }
 
-    // Ajouter le split seulement si le compte Connect est activé
-    if (practitioner.stripe_account_id && process.env.NODE_ENV === 'production') {
+    // Ajouter le split seulement en production (practitioner.stripe_account_id
+    // est déjà garanti non-null à ce stade, cf. le early-return ci-dessus)
+    if (process.env.NODE_ENV === 'production') {
       paymentIntentParams.application_fee_amount = PLATFORM_FEE_CENTS
       paymentIntentParams.transfer_data = {
         destination: practitioner.stripe_account_id,
@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
       practitioner_id,
       mode,
       status: 'pending_payment',
+      scheduled_at: mode === 'reservar' ? scheduled_at : null,
       amount_cents: SESSION_PRICE_CENTS,
       platform_fee_cents: PLATFORM_FEE_CENTS,
       stripe_payment_intent_id: paymentIntent.id,

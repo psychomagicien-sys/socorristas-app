@@ -1,5 +1,6 @@
 import twilio from 'twilio'
 import { Resend } from 'resend'
+import { SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
 
 // ─── WhatsApp via Twilio ───────────────────────────────────────────────────
 
@@ -131,7 +132,7 @@ export async function notifyRefund({
     html: `
       <p>Hola <strong>${personName}</strong>,</p>
       <p>Lo sentimos, ningún Socorrista ha podido confirmar tu sesión en el tiempo previsto.</p>
-      <p>Tu pago de <strong>29€</strong> ha sido reembolsado automáticamente. Aparecerá en tu cuenta en 3-5 días hábiles.</p>
+      <p>Tu pago de <strong>${formatPriceEUR(SESSION_PRICE_CENTS)}</strong> ha sido reembolsado automáticamente. Aparecerá en tu cuenta en 3-5 días hábiles.</p>
       <p>Puedes intentarlo de nuevo en cualquier momento:</p>
       <a href="${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}" style="background:#e11d48;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">
         Volver a Socorristas →

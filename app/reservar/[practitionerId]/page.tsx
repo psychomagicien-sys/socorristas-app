@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
+
+const PRICE = formatPriceEUR(SESSION_PRICE_CENTS)
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 
@@ -79,7 +82,7 @@ export default function ReservarPage() {
   return (
     <main className="max-w-lg mx-auto px-4 py-12">
       <h1 className="text-2xl font-bold text-stone-800 mb-1">Reservar sesión</h1>
-      <p className="text-stone-500 text-sm mb-8">con {practitionerName} · 29€ · ~20 minutos</p>
+      <p className="text-stone-500 text-sm mb-8">con {practitionerName} · {PRICE} · ~20 minutos</p>
 
       {slots.length === 0 && (
         <p className="text-stone-400 text-center py-8">
@@ -138,7 +141,7 @@ export default function ReservarPage() {
             onClick={handleConfirm}
             className="mt-4 w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl transition-colors"
           >
-            Continuar al pago → 29€
+            Continuar al pago → {PRICE}
           </button>
         </div>
       )}

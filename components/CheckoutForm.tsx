@@ -6,6 +6,9 @@ import {
   useStripe,
   useElements,
 } from '@stripe/react-stripe-js'
+import { SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
+
+const PRICE = formatPriceEUR(SESSION_PRICE_CENTS)
 
 interface Props {
   sessionId: string
@@ -42,7 +45,7 @@ export default function CheckoutForm({ sessionId, practitionerName }: Props) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       <div className="bg-stone-50 rounded-xl p-4 text-sm text-stone-600">
         <p>Sesión con <strong>{practitionerName}</strong></p>
-        <p className="text-lg font-bold text-stone-800 mt-1">29€</p>
+        <p className="text-lg font-bold text-stone-800 mt-1">{PRICE}</p>
         <p className="text-xs text-stone-400 mt-1">Sesión única · ~20 minutos</p>
       </div>
 
@@ -55,7 +58,7 @@ export default function CheckoutForm({ sessionId, practitionerName }: Props) {
         disabled={!stripe || loading}
         className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-50"
       >
-        {loading ? 'Procesando…' : 'Pagar 29€'}
+        {loading ? 'Procesando…' : `Pagar ${PRICE}`}
       </button>
 
       <p className="text-xs text-stone-400 text-center">
