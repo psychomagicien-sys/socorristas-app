@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Lora, Raleway } from "next/font/google";
 import "./globals.css";
 import CookieBanner from "@/components/CookieBanner";
 import EmergencyButton from "@/components/EmergencyButton";
 
-const geist = Geist({ subsets: ["latin"] });
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-lora",
+});
+const raleway = Raleway({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-raleway",
+});
 
 export const metadata: Metadata = {
   title: "Socorristas Emocionales",
@@ -27,8 +36,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="h-full antialiased">
-      <body className={`${geist.className} min-h-full flex flex-col bg-stone-50 text-stone-900`}>
+    <html lang="es" className={`h-full antialiased ${lora.variable} ${raleway.variable}`}>
+      <body className="min-h-full flex flex-col bg-[#f4faf6] text-stone-700">
         {children}
         <EmergencyButton />
         <CookieBanner />

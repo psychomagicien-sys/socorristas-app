@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!session) {
-    return NextResponse.json({ error: 'Session introuvable' }, { status: 404 })
+    return NextResponse.json({ error: 'Sesión no encontrada' }, { status: 404 })
   }
 
   if (session.daily_room_url) {
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
   const room = await response.json()
 
   if (!response.ok) {
-    return NextResponse.json({ error: room.error ?? 'Erreur Daily.co' }, { status: 500 })
+    return NextResponse.json({ error: room.error ?? 'Error al crear la sala de vídeo' }, { status: 500 })
   }
 
   await admin

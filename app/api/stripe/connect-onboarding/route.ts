@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!practitioner) {
-    return NextResponse.json({ error: 'Praticien introuvable' }, { status: 404 })
+    return NextResponse.json({ error: 'Socorrista no encontrado' }, { status: 404 })
   }
 
   let accountId = practitioner.stripe_account_id

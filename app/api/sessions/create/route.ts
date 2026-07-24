@@ -10,11 +10,11 @@ export async function POST(req: NextRequest) {
   const { practitioner_id, mode, scheduled_at } = await req.json()
 
   if (!practitioner_id || !mode) {
-    return NextResponse.json({ error: 'Paramètres manquants' }, { status: 400 })
+    return NextResponse.json({ error: 'Faltan parámetros' }, { status: 400 })
   }
 
   if (mode === 'reservar' && !scheduled_at) {
-    return NextResponse.json({ error: 'scheduled_at manquant pour une réservation' }, { status: 400 })
+    return NextResponse.json({ error: 'Falta la fecha de la reserva' }, { status: 400 })
   }
 
   // Vérifier que le praticien est actif et a un compte Stripe
@@ -26,11 +26,11 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!practitioner) {
-    return NextResponse.json({ error: 'Socorrista introuvable' }, { status: 404 })
+    return NextResponse.json({ error: 'Socorrista no encontrado' }, { status: 404 })
   }
 
   if (!practitioner.stripe_account_id) {
-    return NextResponse.json({ error: 'Ce Socorrista ne peut pas encore recevoir de paiements' }, { status: 400 })
+    return NextResponse.json({ error: 'Este Socorrista aún no puede recibir pagos' }, { status: 400 })
   }
 
   // Créer le PaymentIntent Stripe
@@ -59,9 +59,14 @@ export async function POST(req: NextRequest) {
 
     paymentIntent = await stripe.paymentIntents.create(paymentIntentParams)
   } catch (err: unknown) {
+    // Le message brut de Stripe (anglais, technique) reste dans les logs ;
+    // l'utilisateur reçoit un message générique en espagnol.
     const message = err instanceof Error ? err.message : 'Erreur Stripe inconnue'
     console.error('Stripe error:', message)
-    return NextResponse.json({ error: message }, { status: 500 })
+    return NextResponse.json(
+      { error: 'No se pudo procesar el pago. Inténtalo de nuevo.' },
+      { status: 500 }
+    )
   }
 
   // Créer la session en base

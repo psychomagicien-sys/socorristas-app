@@ -5,7 +5,7 @@ import { Resend } from 'resend'
 export async function POST(req: NextRequest) {
   const authHeader = req.headers.get('x-admin-secret')
   if (authHeader !== process.env.ADMIN_SECRET) {
-    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+    return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   }
 
   const body = await req.json()
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   if (process.env.RESEND_API_KEY && !process.env.RESEND_API_KEY.includes('VOTRE_CLE')) {
     const resend = new Resend(process.env.RESEND_API_KEY)
     await resend.emails.send({
-      from: 'Socorristas Emocionales <noreply@socorristasemocionales.com>',
+      from: 'Socorristas Emocionales <hola@tusocorrista.com>',
       to: email,
       subject: 'Bienvenido/a a Socorristas Emocionales',
       html: `

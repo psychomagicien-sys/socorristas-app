@@ -77,11 +77,17 @@ export default function SessionClient({ session, userId }: Props) {
   // Page de confirmation praticien
   if (session.status === 'pending_practitioner' && isPractitioner) {
     return (
-      <main className="flex flex-col items-center justify-center min-h-screen px-4">
-        <div className="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-stone-100 p-8 text-center">
-          <h1 className="text-xl font-bold text-stone-800 mb-3">Nueva solicitud de sesión</h1>
-          <p className="text-stone-500 text-sm mb-8">
-            Una persona necesita acompañamiento ahora. Tienes <strong>3 minutos</strong> para responder.
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4">
+        <div className="w-full max-w-sm rounded-3xl border border-[#dcf0e6] bg-white p-8 text-center shadow-[0_8px_40px_rgba(5,150,105,0.10)]">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d1fae5] text-[#059669]">
+            <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="14" height="12" rx="2.5" />
+              <path d="m16 10 6-3v10l-6-3" />
+            </svg>
+          </div>
+          <h1 className="font-display mb-3 text-xl font-bold text-[#064e3b]">Nueva solicitud de sesión</h1>
+          <p className="mb-8 text-sm text-stone-500">
+            Una persona necesita acompañamiento ahora. Tienes <strong className="text-[#064e3b]">3 minutos</strong> para responder.
           </p>
           <div className="flex gap-3">
             <button
@@ -93,7 +99,7 @@ export default function SessionClient({ session, userId }: Props) {
                 })
                 router.refresh()
               }}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="flex-1 rounded-full bg-[#059669] py-3 font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857]"
             >
               Aceptar
             </button>
@@ -106,7 +112,7 @@ export default function SessionClient({ session, userId }: Props) {
                 })
                 router.push('/dashboard')
               }}
-              className="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-3 rounded-xl transition-colors"
+              className="flex-1 rounded-full bg-stone-100 py-3 font-semibold text-stone-600 transition-colors hover:bg-stone-200"
             >
               Declinar
             </button>
@@ -119,26 +125,34 @@ export default function SessionClient({ session, userId }: Props) {
   // Page de fin avec notation
   if (finished) {
     return (
-      <main className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
-        <div className="max-w-sm w-full">
-          <h1 className="text-2xl font-bold text-stone-800 mb-3">Sesión finalizada</h1>
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4 text-center">
+        <div className="w-full max-w-sm rounded-3xl border border-[#dcf0e6] bg-white p-8 shadow-[0_8px_40px_rgba(5,150,105,0.10)]">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#d1fae5] text-[#059669]">
+            <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m5 13 4 4L19 7" />
+            </svg>
+          </div>
+          <h1 className="font-display mb-3 text-2xl font-bold text-[#064e3b]">Sesión finalizada</h1>
           {!isPractitioner && (
             <>
-              <p className="text-stone-500 mb-6">¿Cómo valorarías tu sesión con {practitionerName}?</p>
-              <div className="flex justify-center gap-2 mb-8">
+              <p className="mb-6 text-stone-500">¿Cómo valorarías tu sesión con {practitionerName}?</p>
+              <div className="mb-8 flex justify-center gap-2">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     onClick={() => setRating(star)}
-                    className={`text-3xl transition-transform hover:scale-110 ${star <= rating ? 'text-yellow-400' : 'text-stone-200'}`}
+                    aria-label={`${star} estrella${star > 1 ? 's' : ''}`}
+                    className="transition-transform hover:scale-110"
                   >
-                    ★
+                    <svg className={`h-9 w-9 ${star <= rating ? 'text-amber-400' : 'text-stone-200'}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M10 1.5l2.6 5.27 5.82.85-4.21 4.1.99 5.79L10 14.77l-5.2 2.74.99-5.79L1.58 7.62l5.82-.85L10 1.5z" />
+                    </svg>
                   </button>
                 ))}
               </div>
               <button
                 onClick={() => handleComplete(rating)}
-                className="w-full bg-stone-800 hover:bg-stone-900 text-white font-semibold py-3 rounded-xl transition-colors"
+                className="w-full rounded-full bg-[#059669] py-3 font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857]"
               >
                 {rating > 0 ? 'Enviar valoración' : 'Saltar y terminar'}
               </button>
@@ -147,7 +161,7 @@ export default function SessionClient({ session, userId }: Props) {
           {isPractitioner && (
             <button
               onClick={() => handleComplete()}
-              className="w-full bg-stone-800 hover:bg-stone-900 text-white font-semibold py-3 rounded-xl transition-colors"
+              className="w-full rounded-full bg-[#059669] py-3 font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857]"
             >
               Volver al panel
             </button>
@@ -159,33 +173,37 @@ export default function SessionClient({ session, userId }: Props) {
 
   // Page de session en cours
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen px-4">
-      <div className="max-w-2xl w-full">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold text-stone-800">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4">
+      <div className="w-full max-w-2xl">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="font-display text-xl font-bold text-[#064e3b]">
             Sesión con {practitionerName}
           </h1>
-          <div className={`font-mono text-2xl font-bold ${timeLeft < 120 ? 'text-rose-600' : 'text-stone-700'}`}>
+          <div className={`flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-mono text-2xl font-bold shadow-sm ${timeLeft < 120 ? 'text-rose-600' : 'text-[#064e3b]'}`}>
+            <span className={`h-2 w-2 rounded-full ${timeLeft < 120 ? 'bg-rose-500' : 'bg-[#059669]'} animate-pulse`} />
             {formatTime(timeLeft)}
           </div>
         </div>
 
         {loading ? (
-          <div className="bg-stone-100 rounded-2xl h-96 flex items-center justify-center">
-            <p className="text-stone-400">Preparando la sala…</p>
+          <div className="flex h-96 items-center justify-center rounded-2xl border border-[#dcf0e6] bg-white">
+            <p className="flex items-center gap-2 text-[#047857]">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#a7f3d0] border-t-[#059669]" />
+              Preparando la sala…
+            </p>
           </div>
         ) : roomUrl ? (
           <iframe
             src={roomUrl}
             allow="camera; microphone; fullscreen; speaker; display-capture"
-            className="w-full h-96 rounded-2xl border border-stone-200"
+            className="h-96 w-full rounded-2xl border border-[#dcf0e6] shadow-sm"
           />
         ) : null}
 
-        <div className="flex justify-end mt-4">
+        <div className="mt-4 flex justify-end">
           <button
             onClick={() => setFinished(true)}
-            className="text-sm text-stone-400 hover:text-stone-600 underline"
+            className="text-sm text-stone-400 underline transition-colors hover:text-rose-600"
           >
             Finalizar sesión
           </button>

@@ -45,21 +45,21 @@ export default function DashboardClient({ profile, practitioner }: Props) {
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold text-stone-800 mb-1">
+    <main className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="font-display mb-1 text-2xl font-bold text-[#064e3b]">
         Hola, {profile.first_name}
       </h1>
-      <p className="text-stone-500 text-sm mb-10">Panel del Socorrista</p>
+      <p className="mb-10 text-sm text-stone-500">Panel del Socorrista</p>
 
       {/* Disponibilidad */}
-      <section className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 mb-6">
-        <h2 className="font-semibold text-stone-700 mb-4">Estado de disponibilidad</h2>
+      <section className="mb-6 rounded-2xl border border-[#dcf0e6] bg-white p-6 shadow-sm">
+        <h2 className="mb-4 font-semibold text-[#064e3b]">Estado de disponibilidad</h2>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-stone-800 font-medium">
+            <p className="font-medium text-[#064e3b]">
               {isAvailable ? 'Estás en guardia' : 'No estás disponible'}
             </p>
-            <p className="text-stone-400 text-sm mt-0.5">
+            <p className="mt-0.5 text-sm text-stone-400">
               {isAvailable
                 ? 'Las personas pueden contactarte ahora'
                 : 'Activa tu guardia para recibir sesiones'}
@@ -68,8 +68,9 @@ export default function DashboardClient({ profile, practitioner }: Props) {
           <button
             onClick={toggleAvailability}
             disabled={toggling}
-            className={`relative w-14 h-7 rounded-full transition-colors focus:outline-none ${
-              isAvailable ? 'bg-emerald-500' : 'bg-stone-200'
+            aria-label={isAvailable ? 'Desactivar guardia' : 'Activar guardia'}
+            className={`relative h-7 w-14 rounded-full transition-colors focus:outline-none ${
+              isAvailable ? 'bg-[#059669]' : 'bg-stone-200'
             }`}
           >
             <span
@@ -82,31 +83,31 @@ export default function DashboardClient({ profile, practitioner }: Props) {
       </section>
 
       {/* Bio */}
-      <section className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 mb-6">
-        <h2 className="font-semibold text-stone-700 mb-4">Tu presentación</h2>
+      <section className="mb-6 rounded-2xl border border-[#dcf0e6] bg-white p-6 shadow-sm">
+        <h2 className="mb-4 font-semibold text-[#064e3b]">Tu presentación</h2>
         <textarea
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={4}
           placeholder="Cuéntales a las personas quién eres y cómo trabajas…"
-          className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none mb-3"
+          className="mb-3 w-full resize-none rounded-xl border border-stone-200 bg-[#fbfdfc] px-4 py-3 text-sm transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#a7f3d0]"
         />
-        <label className="block text-sm font-medium text-stone-700 mb-1">
-          Número WhatsApp <span className="text-stone-400 font-normal">(para recibir alertas de nuevas sesiones)</span>
+        <label className="mb-1 block text-sm font-medium text-stone-700">
+          Número WhatsApp <span className="font-normal text-stone-400">(para recibir alertas de nuevas sesiones)</span>
         </label>
         <input
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="+34 600 000 000"
-          className="w-full border border-stone-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="w-full rounded-xl border border-stone-200 bg-[#fbfdfc] px-4 py-2.5 text-sm transition-colors focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-[#a7f3d0]"
         />
-        <div className="flex items-center justify-between mt-3">
-          {saved && <p className="text-emerald-600 text-sm">¡Guardado!</p>}
+        <div className="mt-3 flex items-center justify-between">
+          {saved && <p className="text-sm font-medium text-[#059669]">¡Guardado! ✓</p>}
           <button
             onClick={saveBio}
             disabled={saving}
-            className="ml-auto bg-stone-800 hover:bg-stone-900 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors disabled:opacity-50"
+            className="ml-auto rounded-full bg-[#059669] px-6 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857] disabled:opacity-50"
           >
             {saving ? 'Guardando…' : 'Guardar'}
           </button>
@@ -114,30 +115,30 @@ export default function DashboardClient({ profile, practitioner }: Props) {
       </section>
 
       {/* Stripe Connect */}
-      <section className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 mb-6">
-        <h2 className="font-semibold text-stone-700 mb-3">Cuenta de pagos (Stripe)</h2>
+      <section className="mb-6 rounded-2xl border border-[#dcf0e6] bg-white p-6 shadow-sm">
+        <h2 className="mb-3 font-semibold text-[#064e3b]">Cuenta de pagos (Stripe)</h2>
         {practitioner?.stripe_account_id ? (
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <p className="text-stone-600 text-sm">Cuenta Stripe conectada</p>
+            <span className="h-2 w-2 rounded-full bg-[#059669]" />
+            <p className="text-sm text-stone-600">Cuenta Stripe conectada</p>
             <a
               href="https://dashboard.stripe.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-auto text-xs text-rose-600 hover:underline"
+              className="ml-auto text-xs font-semibold text-[#059669] hover:underline"
             >
               Ver dashboard →
             </a>
           </div>
         ) : (
           <div>
-            <p className="text-stone-500 text-sm mb-4">
+            <p className="mb-4 text-sm text-stone-500">
               Conecta tu cuenta Stripe para recibir el {Math.round((1 - PLATFORM_FEE_PERCENT) * 100)}% de cada sesión (≈{formatPriceEUR(PRACTITIONER_PAYOUT_CENTS)}).
             </p>
             <button
               onClick={handleStripeConnect}
               disabled={connectLoading}
-              className="bg-[#635BFF] hover:bg-[#5851db] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors disabled:opacity-50"
+              className="rounded-full bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5851db] disabled:opacity-50"
             >
               {connectLoading ? 'Redirigiendo…' : 'Conectar con Stripe'}
             </button>
@@ -146,15 +147,15 @@ export default function DashboardClient({ profile, practitioner }: Props) {
       </section>
 
       {/* Certificación */}
-      <section className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6">
-        <h2 className="font-semibold text-stone-700 mb-3">Certificación EIPV</h2>
-        <p className="text-stone-500 text-sm">
+      <section className="rounded-2xl border border-[#dcf0e6] bg-white p-6 shadow-sm">
+        <h2 className="mb-3 font-semibold text-[#064e3b]">Certificación EIPV</h2>
+        <p className="text-sm text-stone-500">
           Número de certificación:{' '}
-          <span className="font-mono font-medium text-stone-700">
+          <span className="font-mono font-medium text-[#047857]">
             {practitioner?.eipv_certification_number ?? '—'}
           </span>
         </p>
-        <p className="text-stone-400 text-xs mt-2">
+        <p className="mt-2 text-xs text-stone-400">
           Este número es visible públicamente en tu perfil.
         </p>
       </section>

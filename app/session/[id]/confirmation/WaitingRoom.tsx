@@ -67,12 +67,14 @@ export default function WaitingRoom({ sessionId, initialStatus, practitionerName
   // Session confirmée
   if (status === 'confirmed') {
     return (
-      <main className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4 text-center">
         <div className="max-w-sm">
-          <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-6 text-4xl animate-bounce">
-            ✅
+          <div className="mx-auto mb-6 flex h-20 w-20 animate-bounce items-center justify-center rounded-full bg-[#d1fae5] text-[#059669]">
+            <svg className="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m5 13 4 4L19 7" />
+            </svg>
           </div>
-          <h1 className="text-2xl font-bold text-stone-800 mb-3">¡{practitionerName} ha aceptado!</h1>
+          <h1 className="font-display mb-3 text-2xl font-bold text-[#064e3b]">¡{practitionerName} ha aceptado!</h1>
           <p className="text-stone-500">Entrando a la sesión…</p>
         </div>
       </main>
@@ -82,15 +84,19 @@ export default function WaitingRoom({ sessionId, initialStatus, practitionerName
   // Session remboursée
   if (status === 'refunded') {
     return (
-      <main className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4 text-center">
         <div className="max-w-sm">
-          <div className="w-20 h-20 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-6 text-4xl">
-            😔
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-stone-100 text-stone-400">
+            <svg className="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 15c1-1.2 2.4-2 4-2s3 .8 4 2" />
+              <path d="M9 9h.01M15 9h.01" />
+            </svg>
           </div>
-          <h1 className="text-2xl font-bold text-stone-800 mb-3">Ningún Socorrista disponible</h1>
-          <p className="text-stone-500 mb-2">Lo sentimos. Tu pago de <strong>{formatPriceEUR(SESSION_PRICE_CENTS)}</strong> ha sido reembolsado automáticamente.</p>
-          <p className="text-stone-400 text-sm mb-8">Aparecerá en tu cuenta en 3-5 días hábiles.</p>
-          <Link href="/" className="inline-block bg-stone-800 hover:bg-stone-900 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+          <h1 className="font-display mb-3 text-2xl font-bold text-[#064e3b]">Ningún Socorrista disponible</h1>
+          <p className="mb-2 text-stone-500">Lo sentimos. Tu pago de <strong className="text-[#064e3b]">{formatPriceEUR(SESSION_PRICE_CENTS)}</strong> ha sido reembolsado automáticamente.</p>
+          <p className="mb-8 text-sm text-stone-400">Aparecerá en tu cuenta en 3-5 días hábiles.</p>
+          <Link href="/" className="inline-block rounded-full bg-[#059669] px-6 py-3 font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857]">
             Intentarlo de nuevo
           </Link>
         </div>
@@ -100,32 +106,35 @@ export default function WaitingRoom({ sessionId, initialStatus, practitionerName
 
   // En attente
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
-      <div className="max-w-sm w-full">
-        <div className="w-20 h-20 rounded-full bg-rose-100 flex items-center justify-center mx-auto mb-6 text-4xl">
-          ⏳
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef] px-4 text-center">
+      <div className="w-full max-w-sm">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#d1fae5] text-[#059669]">
+          <svg className="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
         </div>
-        <h1 className="text-2xl font-bold text-stone-800 mb-2">¡Pago confirmado!</h1>
-        <p className="text-stone-500 mb-6">
-          Hemos notificado a <strong>{practitionerName}</strong>. Está respondiendo…
+        <h1 className="font-display mb-2 text-2xl font-bold text-[#064e3b]">¡Pago confirmado!</h1>
+        <p className="mb-6 text-stone-500">
+          Hemos notificado a <strong className="text-[#064e3b]">{practitionerName}</strong>. Está respondiendo…
         </p>
 
         {/* Compte à rebours */}
-        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 mb-6">
-          <p className="text-stone-400 text-sm mb-2">Tiempo restante para confirmar</p>
-          <div className={`text-5xl font-mono font-bold mb-4 ${timeLeft < 60 ? 'text-rose-600' : 'text-stone-800'}`}>
+        <div className="mb-6 rounded-2xl border border-[#dcf0e6] bg-white p-6 shadow-sm">
+          <p className="mb-2 text-sm text-stone-400">Tiempo restante para confirmar</p>
+          <div className={`mb-4 font-mono text-5xl font-bold ${timeLeft < 60 ? 'text-rose-600' : 'text-[#064e3b]'}`}>
             {minutes}:{seconds}
           </div>
           {/* Barre de progression */}
-          <div className="w-full bg-stone-100 rounded-full h-2">
+          <div className="h-2 w-full rounded-full bg-[#eef7f2]">
             <div
-              className={`h-2 rounded-full transition-all duration-1000 ${timeLeft < 60 ? 'bg-rose-500' : 'bg-emerald-500'}`}
+              className={`h-2 rounded-full transition-all duration-1000 ${timeLeft < 60 ? 'bg-rose-500' : 'bg-[#059669]'}`}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        <p className="text-stone-400 text-xs">
+        <p className="text-xs text-stone-400">
           Si no responde en el tiempo indicado, tu pago será reembolsado automáticamente.
         </p>
       </div>

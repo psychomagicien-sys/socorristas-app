@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   const { session_id, rating } = await req.json()
 
   if (!session_id) {
-    return NextResponse.json({ error: 'session_id manquant' }, { status: 400 })
+    return NextResponse.json({ error: 'Falta session_id' }, { status: 400 })
   }
 
   // IMPORTANT : on récupère la session UNE SEULE FOIS, avec le filtre de
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!session) {
-    return NextResponse.json({ error: 'Session introuvable' }, { status: 404 })
+    return NextResponse.json({ error: 'Sesión no encontrada' }, { status: 404 })
   }
 
   await admin

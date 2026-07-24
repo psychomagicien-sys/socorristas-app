@@ -3,6 +3,15 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Sistema de diseño — "Suave y tranquilizador" (lavanda + bienestar) */
+  --brand: #7c3aed;        /* violeta primario (contraste AA sobre blanco) */
+  --brand-hover: #6d28d9;
+  --brand-deep: #4c1d95;
+  --brand-ink: #2e1065;    /* títulos, alto contraste */
+  --brand-soft: #ede9fe;   /* fondos de badges / superficies suaves */
+  --brand-border: #e9e3f7;
+  --wellness: #047857;     /* verde bienestar / confianza */
 }
 
 @theme inline {
@@ -22,5 +31,41 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-raleway), system-ui, -apple-system, sans-serif;
+}
+
+/* Títulos con la serif cálida (Lora) */
+.font-display {
+  font-family: var(--font-lora), Georgia, "Times New Roman", serif;
+}
+
+/* ── Accesibilidad y pulido (aplican a toda la app) ── */
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #ddd6fe;
+  color: var(--brand-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

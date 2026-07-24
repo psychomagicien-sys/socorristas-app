@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
+import SiteHeader from '@/components/SiteHeader'
 import { formatPriceEUR, PLATFORM_FEE_PERCENT } from '@/types'
 
 export default async function AdminPage({
@@ -40,15 +41,17 @@ export default async function AdminPage({
   const revenue = formatPriceEUR(revenueCents)
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold text-stone-800 mb-2">Panel de administración</h1>
-      <p className="text-stone-400 text-sm mb-8">Socorristas Emocionales — Vista general</p>
+    <>
+      <SiteHeader showLogin={false} />
+      <main className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="font-display mb-2 text-2xl font-bold text-[#064e3b]">Panel de administración</h1>
+      <p className="mb-8 text-sm text-stone-400">Socorristas Emocionales — Vista general</p>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
-        <div className="bg-stone-50 border border-stone-100 rounded-2xl p-4 text-center">
-          <p className="text-2xl font-bold text-stone-800">{totalSessions ?? 0}</p>
-          <p className="text-xs text-stone-500 mt-1">Sesiones totales</p>
+      <div className="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="rounded-2xl border border-[#dcf0e6] bg-[#f1faf5] p-4 text-center">
+          <p className="text-2xl font-bold text-[#064e3b]">{totalSessions ?? 0}</p>
+          <p className="mt-1 text-xs text-stone-500">Sesiones totales</p>
         </div>
         <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
           <p className="text-2xl font-bold text-emerald-800">{confirmedSessions ?? 0}</p>
@@ -71,7 +74,7 @@ export default async function AdminPage({
       </div>
 
       {/* Sessions récentes */}
-      <h2 className="text-lg font-semibold text-stone-700 mb-4">Últimas sesiones</h2>
+      <h2 className="mb-4 text-lg font-semibold text-[#064e3b]">Últimas sesiones</h2>
       <div className="flex flex-col gap-3">
         {recentSessions?.map((session) => {
           const pract = session.practitioners as { profiles: { first_name: string } | null } | null
@@ -86,7 +89,7 @@ export default async function AdminPage({
           const badge = statusMap[session.status] ?? { label: session.status, className: 'bg-stone-100 text-stone-600' }
 
           return (
-            <div key={session.id} className="bg-white border border-stone-100 rounded-xl p-4 flex items-center justify-between">
+            <div key={session.id} className="flex items-center justify-between rounded-xl border border-[#dcf0e6] bg-white p-4">
               <div>
                 <p className="text-sm font-medium text-stone-800">
                   {person?.first_name ?? '?'} → {pract?.profiles?.first_name ?? '?'}
@@ -102,6 +105,7 @@ export default async function AdminPage({
           )
         })}
       </div>
-    </main>
+      </main>
+    </>
   )
 }

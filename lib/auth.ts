@@ -12,7 +12,7 @@ export async function requireUser() {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+    return NextResponse.json({ error: 'No autenticado' }, { status: 401 })
   }
 
   return { user, admin: createAdminClient() }

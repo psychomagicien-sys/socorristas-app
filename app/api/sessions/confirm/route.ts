@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (!session) {
-    return NextResponse.json({ error: 'Session introuvable ou déjà traitée' }, { status: 404 })
+    return NextResponse.json({ error: 'Sesión no encontrada o ya procesada' }, { status: 404 })
   }
 
   if (action === 'decline') {
@@ -79,5 +79,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, status: 'confirmed' })
   }
 
-  return NextResponse.json({ error: 'Action invalide' }, { status: 400 })
+  return NextResponse.json({ error: 'Acción no válida' }, { status: 400 })
 }

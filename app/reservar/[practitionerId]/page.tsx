@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import SiteHeader from '@/components/SiteHeader'
 import { SESSION_PRICE_CENTS, formatPriceEUR } from '@/types'
 
 const PRICE = formatPriceEUR(SESSION_PRICE_CENTS)
@@ -73,78 +74,84 @@ export default function ReservarPage() {
 
   if (loading) {
     return (
-      <main className="flex items-center justify-center min-h-screen">
-        <p className="text-stone-400">Cargando agenda…</p>
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f0fdf9] to-[#e7f7ef]">
+        <p className="flex items-center gap-2 text-[#047857]">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#a7f3d0] border-t-[#059669]" />
+          Cargando agenda…
+        </p>
       </main>
     )
   }
 
   return (
-    <main className="max-w-lg mx-auto px-4 py-12">
-      <h1 className="text-2xl font-bold text-stone-800 mb-1">Reservar sesión</h1>
-      <p className="text-stone-500 text-sm mb-8">con {practitionerName} · {PRICE} · ~20 minutos</p>
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-lg px-4 py-12">
+        <h1 className="font-display mb-1 text-2xl font-bold text-[#064e3b]">Reservar sesión</h1>
+        <p className="mb-8 text-sm text-stone-500">con {practitionerName} · {PRICE} · ~20 minutos</p>
 
-      {slots.length === 0 && (
-        <p className="text-stone-400 text-center py-8">
-          Este Socorrista no tiene horarios disponibles por ahora.
-        </p>
-      )}
+        {slots.length === 0 && (
+          <div className="rounded-2xl border border-[#dcf0e6] bg-white p-8 text-center text-stone-500 shadow-sm">
+            Este Socorrista no tiene horarios disponibles por ahora.
+          </div>
+        )}
 
-      <div className="flex flex-col gap-6">
-        {slots
-          .sort((a, b) => a.day_of_week - b.day_of_week)
-          .map((slot) => {
-            const dates = getNextDates(slot.day_of_week)
-            return (
-              <div key={slot.id} className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5">
-                <p className="font-semibold text-stone-700 mb-1">
-                  {DAYS[slot.day_of_week]}
-                </p>
-                <p className="text-stone-400 text-sm mb-4">
-                  {slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {dates.map((date) => (
-                    <button
-                      key={date}
-                      onClick={() => handleSelectSlotAndDate(slot, date)}
-                      className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                        selectedSlot?.id === slot.id && selectedDate === date
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                      }`}
-                    >
-                      {new Date(date + 'T12:00:00').toLocaleDateString('es-ES', {
-                        day: 'numeric',
-                        month: 'short',
-                      })}
-                    </button>
-                  ))}
+        <div className="flex flex-col gap-6">
+          {slots
+            .sort((a, b) => a.day_of_week - b.day_of_week)
+            .map((slot) => {
+              const dates = getNextDates(slot.day_of_week)
+              return (
+                <div key={slot.id} className="rounded-2xl border border-[#dcf0e6] bg-white p-5 shadow-sm">
+                  <p className="mb-1 font-semibold text-[#064e3b]">
+                    {DAYS[slot.day_of_week]}
+                  </p>
+                  <p className="mb-4 text-sm text-stone-400">
+                    {slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {dates.map((date) => (
+                      <button
+                        key={date}
+                        onClick={() => handleSelectSlotAndDate(slot, date)}
+                        className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+                          selectedSlot?.id === slot.id && selectedDate === date
+                            ? 'bg-[#059669] text-white shadow-sm shadow-emerald-600/20'
+                            : 'bg-[#ecfdf5] text-[#047857] hover:bg-[#d1fae5]'
+                        }`}
+                      >
+                        {new Date(date + 'T12:00:00').toLocaleDateString('es-ES', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-      </div>
-
-      {selectedSlot && selectedDate && (
-        <div className="mt-8 bg-rose-50 rounded-2xl p-5">
-          <p className="text-stone-700 text-sm mb-1">Sesión seleccionada:</p>
-          <p className="font-semibold text-stone-800">
-            {DAYS[selectedSlot.day_of_week]},{' '}
-            {new Date(selectedDate + 'T12:00:00').toLocaleDateString('es-ES', {
-              day: 'numeric',
-              month: 'long',
-            })}{' '}
-            a las {selectedSlot.start_time.slice(0, 5)}
-          </p>
-          <button
-            onClick={handleConfirm}
-            className="mt-4 w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-xl transition-colors"
-          >
-            Continuar al pago → {PRICE}
-          </button>
+              )
+            })}
         </div>
-      )}
-    </main>
+
+        {selectedSlot && selectedDate && (
+          <div className="mt-8 rounded-2xl border border-[#a7f3d0] bg-[#f1faf5] p-5">
+            <p className="mb-1 text-sm text-stone-600">Sesión seleccionada:</p>
+            <p className="font-semibold text-[#064e3b]">
+              {DAYS[selectedSlot.day_of_week]},{' '}
+              {new Date(selectedDate + 'T12:00:00').toLocaleDateString('es-ES', {
+                day: 'numeric',
+                month: 'long',
+              })}{' '}
+              a las {selectedSlot.start_time.slice(0, 5)}
+            </p>
+            <button
+              onClick={handleConfirm}
+              className="mt-4 w-full rounded-full bg-[#059669] py-3 font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-[#047857]"
+            >
+              Continuar al pago → {PRICE}
+            </button>
+          </div>
+        )}
+      </main>
+    </>
   )
 }

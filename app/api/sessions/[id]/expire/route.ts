@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .single()
 
   if (!session) {
-    return NextResponse.json({ error: 'Session introuvable' }, { status: 404 })
+    return NextResponse.json({ error: 'Sesión no encontrada' }, { status: 404 })
   }
 
   // Le SLA "3 minutes ou remboursement" ne concerne que les sessions

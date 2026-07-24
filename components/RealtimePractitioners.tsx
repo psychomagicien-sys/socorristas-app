@@ -46,14 +46,25 @@ export default function RealtimePractitioners({ initialPractitioners, mode }: Pr
 
   if (!practitioners.length) {
     return (
-      <p className="text-stone-400 text-center py-16">
-        No hay Socorristas disponibles en este momento.
-      </p>
+      <div className="mx-auto max-w-md rounded-2xl border border-[#dcf0e6] bg-white p-10 text-center shadow-sm">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#ecfdf5] text-[#059669]">
+          <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4l2.5 2.5" />
+          </svg>
+        </div>
+        <p className="font-semibold text-[#064e3b]">
+          No hay Socorristas disponibles en este momento.
+        </p>
+        <p className="mt-1 text-sm text-stone-500">
+          Vuelve a intentarlo en unos minutos — actualizamos la disponibilidad en tiempo real.
+        </p>
+      </div>
     )
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {practitioners.map((p) => (
         <PractitionerCard key={p.id} practitioner={p} mode={mode} />
       ))}
