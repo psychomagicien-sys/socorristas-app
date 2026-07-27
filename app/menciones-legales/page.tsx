@@ -18,18 +18,18 @@ export default function MencionesLegalesPage() {
               <strong className="text-stone-800">Nombre comercial:</strong> Socorristas Emocionales
             </p>
             <p>
-              <strong className="text-stone-800">Responsable:</strong> [Tu nombre completo]
+              <strong className="text-stone-800">Responsable:</strong> Asociación Escuela de Psicomagia Viva
             </p>
             <p>
-              <strong className="text-stone-800">NIF / NIE:</strong> [Tu número de identificación fiscal]
+              <strong className="text-stone-800">NIF:</strong> G93844223
             </p>
             <p>
-              <strong className="text-stone-800">Dirección:</strong> [Tu dirección completa]
+              <strong className="text-stone-800">Dirección:</strong> Calle Victoria 76, 29012 Málaga, España
             </p>
             <p>
               <strong className="text-stone-800">Correo electrónico:</strong>{' '}
-              <a href="mailto:hola@tusocorrista.com" className="text-[#059669] underline">
-                hola@tusocorrista.com
+              <a href="mailto:contact@tusocorrista.com" className="text-[#059669] underline">
+                contact@tusocorrista.com
               </a>
             </p>
           </section>
@@ -88,7 +88,7 @@ export default function MencionesLegalesPage() {
             </p>
           </section>
 
-          <p className="pt-6 text-sm text-stone-400">Última actualización: junio de 2026</p>
+          <p className="pt-6 text-sm text-stone-400">Última actualización: julio de 2026</p>
         </div>
       </main>
     </>
