@@ -28,8 +28,8 @@ export default function MencionesLegalesPage() {
             </p>
             <p>
               <strong className="text-stone-800">Correo electrónico:</strong>{' '}
-              <a href="mailto:contact@tusocorrista.com" className="text-[#059669] underline">
-                contact@tusocorrista.com
+              <a href="mailto:hola@tusocorrista.com" className="text-[#059669] underline">
+                hola@tusocorrista.com
               </a>
             </p>
           </section>
